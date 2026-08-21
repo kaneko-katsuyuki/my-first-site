@@ -32,7 +32,7 @@ const TONE = "pine";
  *  "normal"  ふつう（初期値）
  *  "roomy"   1日5件以下で、1件が重い（ゆったり）
  */
-const DENSITY = "normal";
+const DENSITY = "roomy";
 
 /** 画面の型。3行目「何が一覧で見られると助かるか」で決める
  *  "queue" 待たせているものを、古い順に片づける（問い合わせ・依頼・返信）
@@ -42,10 +42,10 @@ const DENSITY = "normal";
 const LAYOUT: "queue" | "stage" | "due" = "queue";
 
 /** 数え方。件 / 名 / 棟 / 台 / 点 / 本 など、その仕事の言葉で */
-const UNIT = "件";
+const UNIT = "組";
 
 /** 区分の選択肢。LAYOUT が "stage" のときは、これが「段階」になる（順番どおりに並ぶ） */
-const CATEGORIES = ["LINE", "電話", "メール", "紹介"];
+const CATEGORIES = ["LINE", "電話", "HP"];
 
 // ═══════════════════════════════════════════════════════════
 
@@ -62,16 +62,16 @@ type Record = {
 type View = "list" | "new" | "settings";
 type Filter = "open" | "done" | "all";
 
-const KEY = "starter-records";
-const NAME_KEY = "starter-appname";
+const KEY = "juku-inquiry-data";
+const NAME_KEY = "juku-appname";
 
 /** 画面の型ごとの言葉。ここを直せば画面じゅうの文言が揃って変わる */
 const TEXT = {
   queue: {
-    sub: "未対応のものが、待たせている順に並びます",
-    open: "未対応", done: "対応済",
-    toTo: "対応済みにする", toBack: "未対応に戻す",
-    dateLabel: "受けた日", catLabel: "区分",
+    sub: "未対応の問い合わせが、待たせている順に並びます",
+    open: "未対応", done: "返信済み",
+    toTo: "返信済みにする", toBack: "未対応に戻す",
+    dateLabel: "問い合わせ日", catLabel: "流入元",
     stat2: "3日以上 放置",
     headOpen: "未対応（待たせている順）",
   },
@@ -111,20 +111,20 @@ const waiting = (d: string) => Math.max(0, -diff(d));
  * ⚠ 実在の人名・会社名・連絡先は使わない。件数は12〜15件（少ないと画面が寂しく見える）
  */
 const SAMPLE: Record[] = [
-  { id: "s01", name: "佐藤さん（中2）", category: "LINE",   note: "数学と英語、週2希望。木曜以外",        date: ago(0),  done: false },
-  { id: "s02", name: "田村さん（小5）", category: "電話",   note: "折り返し希望 18時以降",               date: ago(1),  done: false },
-  { id: "s03", name: "鈴木さん（高1）", category: "紹介",   note: "在籍生のご家族から。物理を見てほしい",  date: ago(1),  done: false },
-  { id: "s04", name: "中村さん（中3）", category: "メール", note: "受験相談。志望校はまだ決めていない",   date: ago(2),  done: false },
-  { id: "s05", name: "渡辺さん（中2）", category: "紹介",   note: "平日夕方のみ。部活が19時まで",         date: ago(3),  done: false },
-  { id: "s06", name: "小林さん（中1）", category: "LINE",   note: "体験授業の日程を調整中",              date: ago(4),  done: false },
-  { id: "s07", name: "松本さん（小4）", category: "メール", note: "兄弟割引について聞かれている",         date: ago(5),  done: false },
-  { id: "s08", name: "山口さん（小6）", category: "電話",   note: "料金表を送ってほしいとのこと",         date: ago(6),  done: false },
-  { id: "s09", name: "吉田さん（高2）", category: "LINE",   note: "夏期講習の残席を確認したい",           date: ago(9),  done: false },
-  { id: "s10", name: "井上さん（中3）", category: "電話",   note: "面談日程を確定。来週火曜18時",         date: ago(12), done: true },
-  { id: "s11", name: "清水さん（高3）", category: "LINE",   note: "資料送付済み。返事待ち",              date: ago(14), done: true },
-  { id: "s12", name: "森さん（小3）",   category: "紹介",   note: "体験のあと入会。4月から週1",          date: ago(16), done: true },
-  { id: "s13", name: "大野さん（中1）", category: "メール", note: "他塾と比較検討中とのこと",            date: ago(18), done: true },
-  { id: "s14", name: "岡田さん（高1）", category: "LINE",   note: "今回は見送りとご連絡あり",            date: ago(21), done: true },
+  { id: "s01", name: "佐藤さん（中2）", category: "LINE", note: "数学と英語、週2希望。木曜以外",        date: ago(0),  done: false },
+  { id: "s02", name: "田村さん（小5）", category: "電話", note: "折り返し希望 18時以降",               date: ago(1),  done: false },
+  { id: "s03", name: "鈴木さん（高1）", category: "HP",   note: "物理を見てほしいとのこと",            date: ago(1),  done: false },
+  { id: "s04", name: "中村さん（中3）", category: "HP",   note: "受験相談。志望校はまだ決めていない",   date: ago(2),  done: false },
+  { id: "s05", name: "渡辺さん（中2）", category: "LINE", note: "平日夕方のみ。部活が19時まで",         date: ago(3),  done: false },
+  { id: "s06", name: "小林さん（中1）", category: "LINE", note: "体験授業の日程を調整中",              date: ago(4),  done: false },
+  { id: "s07", name: "松本さん（小4）", category: "HP",   note: "兄弟割引について聞かれている",         date: ago(5),  done: false },
+  { id: "s08", name: "山口さん（小6）", category: "電話", note: "料金表を送ってほしいとのこと",         date: ago(6),  done: false },
+  { id: "s09", name: "吉田さん（高2）", category: "LINE", note: "夏期講習の残席を確認したい",           date: ago(9),  done: false },
+  { id: "s10", name: "井上さん（中3）", category: "電話", note: "面談日程を確定。来週火曜18時",         date: ago(12), done: true },
+  { id: "s11", name: "清水さん（高3）", category: "LINE", note: "資料送付済み。返事待ち",              date: ago(14), done: true },
+  { id: "s12", name: "森さん（小3）",   category: "HP",   note: "体験のあと入会。4月から週1",          date: ago(16), done: true },
+  { id: "s13", name: "大野さん（中1）", category: "HP",   note: "他塾と比較検討中とのこと",            date: ago(18), done: true },
+  { id: "s14", name: "岡田さん（高1）", category: "LINE", note: "今回は見送りとご連絡あり",            date: ago(21), done: true },
 ];
 
 /** 一覧をどう束ねるか。LAYOUT ごとに変わる */
@@ -179,7 +179,7 @@ function rowBadge(r: Record): { text: string; kind: "warn" | "danger" } | null {
 
 export default function Home() {
   const [items, setItems] = useState<Record[]>([]);
-  const [appName, setAppName] = useState("お問い合わせ管理");
+  const [appName, setAppName] = useState("体験授業 問い合わせ管理");
   const [loaded, setLoaded] = useState(false);
 
   const [view, setView] = useState<View>("list");
@@ -297,7 +297,7 @@ export default function Home() {
             </button>
           ))}
         </div>
-        <div className="side-foot">/build で、あなたの題材に作り替わります</div>
+        <div className="side-foot">三鷹校</div>
       </nav>
 
       {/* ───────── 本体 ───────── */}
